@@ -1,24 +1,29 @@
 const express = require('express');
-const { execFile } = require('child_process');
 const app = express();
 
-app.get('/extract', (req, res) => {
+app.get('/extract', async (req, res) => {
   const targetUrl = req.query.url;
   if (!targetUrl) return res.status(400).json({ error: 'Missing url' });
 
-  execFile('yt-dlp', ['--dump-json', '--no-playlist', targetUrl], (err, stdout) => {
-    if (err) return res.status(500).json({ error: err.message });
-    try {
-      const info = JSON.parse(stdout);
-      res.json({
-        video_url: info.url,
-        caption: info.description || info.title || ''
-      });
-    } catch (parseErr) {
-      res.status(500).json({ error: 'Failed to parse video info' });
+  try {
+    const response = await fetch('https://cobalt.api.pages.dev/api/json', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ url: targetUrl, vidQuality: '720' })
+    });
+    const data = await response.json();
+    if (data.status === 'picker') {
+      res.json({ video_url: data.picker[0].url, caption: '' });
+    } else if (data.status === 'redirect') {
+      res.json({ video_url: data.url, caption: '' });
+    } else {
+      res.status(500).json({ error: 'Extraction failed' });
     }
-  });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
