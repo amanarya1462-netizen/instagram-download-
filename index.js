@@ -14,7 +14,7 @@ app.get('/extract', async (req, res) => {
   const rapidApiKey = process.env.RAPIDAPI_KEY;
 
   try {
-    const response = await axios.get(`https://${rapidApiHost}/api/v1/social/instagram/media`, {
+    const response = await axios.get(`https://${rapidApiHost}/fetchUrl`, {
       params: { url: targetUrl },
       headers: {
         'X-RapidAPI-Host': rapidApiHost,
@@ -39,6 +39,7 @@ app.get('/extract', async (req, res) => {
 
 const PORT = process.env.PORT || 10000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
 
 
 
