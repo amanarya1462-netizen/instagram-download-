@@ -32,12 +32,14 @@ app.get('/extract', async (req, res) => {
       res.status(500).json({ error: 'Failed to extract video' });
     }
   } catch (error) {
+    console.log('Error details:', error.response ? error.response.data : error.message);
     res.status(500).json({ error: error.message });
   }
 });
 
 const PORT = process.env.PORT || 10000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
 
 
 
